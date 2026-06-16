@@ -21,6 +21,7 @@ def load_user(user_id):
     return User.query.get(int(user_id))
 
 with app.app_context():
+    os.makedirs("instance", exist_ok=True)
     db.create_all()
 
 # ── Role decorator ─────────────────────────────────────────
