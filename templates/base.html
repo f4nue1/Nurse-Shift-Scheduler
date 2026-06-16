@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Nurse Scheduler{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">Nurse<span> /</span> Scheduler</a>
+  <div class="nav-links">
+    <a href="/dashboard">Dashboard</a>
+    <a href="/schedule">Schedule</a>
+    {% if current_user.is_admin %}
+      <a href="/manage-shifts">Shifts</a>
+      <a href="/manage-nurses">Nurses</a>
+      <a href="/reports">Reports</a>
+      <a href="/admin-dashboard">Admin</a>
+    {% else %}
+      <a href="/request-timeoff">Time Off</a>
+      <a href="/shift-swap">Swap Shift</a>
+    {% endif %}
+    <a href="/notifications" style="position:relative;">
+      Notifications
+    </a>
+    <a href="/profile">{{ current_user.initials }}</a>
+    <a href="/logout" class="nav-btn btn">Log Out</a>
+  </div>
+</nav>
+
+<div class="content page-enter">
+  {% block content %}{% endblock %}
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

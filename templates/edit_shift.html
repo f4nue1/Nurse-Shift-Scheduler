@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Edit Shift — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Edit Shift</h1>
+    <p>Modify shift #{{ shift.id }}</p>
+  </div>
+  <a href="/manage-shifts" class="btn btn-outline">← Back to Shifts</a>
+</div>
+
+{% if error %}
+<div class="alert alert-error reveal">{{ error }}</div>
+{% endif %}
+
+<div style="max-width:640px;">
+  <div class="card reveal">
+    <div class="card-title">Shift Details</div>
+    <form method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nurse</label>
+          <select name="nurse_id" required>
+            <option value="">Select nurse…</option>
+            {% for n in nurses %}
+            <option value="{{ n.id }}" {% if shift.nurse_id == n.id %}selected{% endif %}>
+              {{ n.full_name }}{% if n.ward %} · {{ n.ward }}{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ward</label>
+          <select name="ward" required>
+            {% for w in ['ICU','ER','Pediatrics','Surgery','General','Oncology'] %}
+            <option {% if shift.ward == w %}selected{% endif %}>{{ w }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" name="date" value="{{ shift.date.strftime('%Y-%m-%d') }}" required>
+        </div>
+        <div class="form-group">
+          <label>Shift Type</label>
+          <select name="shift_type" required>
+            {% for t in ['Day','Evening','Night'] %}
+            <option value="{{ t }}" {% if shift.shift_type == t %}selected{% endif %}>
+              {{ t }}{% if t == 'Day' %} (07:00 – 15:00){% elif t == 'Evening' %} (15:00 – 23:00){% else %} (23:00 – 07:00){% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notes <span style="opacity:.5;font-weight:400;">(optional)</span></label>
+        <textarea name="notes" placeholder="Any special instructions…">{{ shift.notes or '' }}</textarea>
+      </div>
+
+      <div style="display:flex;gap:.75rem;margin-top:.5rem;">
+        <button type="submit" name="action" value="save" class="btn btn-primary btn-lg" style="flex:1;">Save Changes</button>
+        <button type="submit" name="action" value="delete" class="btn btn-danger btn-lg"
+          onclick="return confirm('Delete this shift? This cannot be undone.')">Delete Shift</button>
+        <a href="/manage-shifts" class="btn btn-outline btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

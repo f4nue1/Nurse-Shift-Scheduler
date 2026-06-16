@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nurse Scheduler</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue-dark:   #090c26;
+      --blue-mid:    #0d1340;
+      --blue-accent: #1a2166;
+      --white:       #ffffff;
+      --white-dim:   rgba(255, 255, 255, 0.75);
+      --gradient:    linear-gradient(180deg, rgba(9,12,38,0.72) 0%, rgba(9,12,38,0.15) 100%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--blue-dark);
+      color: var(--white);
+      font-family: "JetBrains Mono", "Courier New", monospace;
+    }
+
+    /* ── Header ─────────────────────────────────────── */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 5rem;
+      background: rgba(9, 12, 38, 0.55);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .header-logo {
+      font-family: "PP Neue Montreal", "Inter", "Segoe UI", sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .header-logo span {
+      color: rgba(255,255,255,0.45);
+    }
+
+    .header-nav {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.55rem 1.4rem;
+      border-radius: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-decoration: none;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.35);
+      color: var(--white);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.7);
+    }
+
+    .btn-solid {
+      background: var(--white);
+      border: 1px solid var(--white);
+      color: var(--blue-dark);
+      font-weight: 600;
+    }
+
+    .btn-solid:hover {
+      background: rgba(255,255,255,0.85);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    /* ── Sections ────────────────────────────────────── */
+    section {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      visibility: hidden;
+    }
+
+    section .outer,
+    section .inner {
+      width: 100%;
+      height: 100%;
+      overflow-y: hidden;
+    }
+
+    section .bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+
+    /* ── Section headings ────────────────────────────── */
+    .section-heading {
+      font-family: "PP Neue Montreal", "Inter", "Segoe UI", sans-serif;
+      font-size: clamp(2rem, 7vw, 8rem);
+      font-weight: 700;
+      line-height: 1.1;
+      text-align: center;
+      color: var(--white);
+      text-shadow: 0 4px 40px rgba(0,0,0,0.6);
+      max-width: 85vw;
+      z-index: 2;
+    }
+
+    .section-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(0.75rem, 1.5vw, 1.1rem);
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: var(--white-dim);
+      text-align: center;
+      text-transform: uppercase;
+      z-index: 2;
+    }
+
+    /* ── CTA row (section 1) ─────────────────────────── */
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      z-index: 2;
+    }
+
+    .hero-cta .btn {
+      padding: 0.75rem 2rem;
+      font-size: 0.85rem;
+    }
+
+    /* ── Quote section ───────────────────────────────── */
+    .quote-text {
+      font-family: "PP Neue Montreal", "Inter", "Segoe UI", sans-serif;
+      font-size: clamp(1.4rem, 4vw, 5rem);
+      font-weight: 300;
+      font-style: italic;
+      text-align: center;
+      color: var(--white);
+      max-width: 80vw;
+      line-height: 1.4;
+      text-shadow: 0 4px 40px rgba(0,0,0,0.5);
+      z-index: 2;
+    }
+
+    /* ── Scroll indicator ────────────────────────────── */
+    .scroll-hint {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      opacity: 0.5;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white);
+      animation: bounceY 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .scroll-hint svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--white);
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* ── Progress dots ───────────────────────────────── */
+    .progress-dots {
+      position: fixed;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      border: 1px solid rgba(255,255,255,0.5);
+      transition: all 0.4s ease;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: var(--white);
+      transform: scale(1.5);
+    }
+
+    /* ── Backgrounds ─────────────────────────────────── */
+    .section-1 .bg {
+      background-image: var(--gradient), url("{{ url_for('static', filename='images/login_background.jpeg') }}");
+    }
+
+    .section-2 .bg {
+      background-image: var(--gradient), url("{{ url_for('static', filename='images/20125529581282393.jpeg') }}");
+    }
+
+    .section-3 .bg {
+      background-image: var(--gradient), url("{{ url_for('static', filename='images/397864948354084523.jpeg') }}");
+    }
+
+    .section-4 .bg {
+      background-image: var(--gradient), url("{{ url_for('static', filename='images/_ (1).jpeg') }}");
+    }
+
+    .section-5 .bg {
+      background-image: var(--gradient), url("{{ url_for('static', filename='images/_ (2).jpeg') }}");
+    }
+
+    @keyframes bounceY {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(8px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-logo">Nurse<span> /</span> Scheduler</div>
+    <nav class="header-nav">
+      <a class="btn btn-ghost" href="/login">Log In</a>
+      <a class="btn btn-solid" href="/register">Create Account</a>
+    </nav>
+  </header>
+
+  <!-- Section 1 — Hero -->
+  <section class="section-1">
+    <div class="outer">
+      <div class="inner">
+        <div class="bg">
+          <p class="section-sub">Intelligent shift management</p>
+          <h2 class="section-heading">Care Beyond Limits</h2>
+          <div class="hero-cta">
+            <a class="btn btn-ghost" href="/login">Log In</a>
+            <a class="btn btn-solid" href="/register">Get Started</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section class="section-2">
+    <div class="outer">
+      <div class="inner">
+        <div class="bg">
+          <p class="section-sub">Automated &amp; adaptive</p>
+          <h2 class="section-heading">Smart Shift Scheduling</h2>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3 -->
+  <section class="section-3">
+    <div class="outer">
+      <div class="inner">
+        <div class="bg">
+          <p class="section-sub">Stay ahead, always</p>
+          <h2 class="section-heading">Real-Time Management</h2>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4 -->
+  <section class="section-4">
+    <div class="outer">
+      <div class="inner">
+        <div class="bg">
+          <p class="section-sub">Designed for healthcare</p>
+          <h2 class="section-heading">Built For Your Team</h2>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5 — Quote -->
+  <section class="section-5">
+    <div class="outer">
+      <div class="inner">
+        <div class="bg">
+          <p class="section-sub">Our mission</p>
+          <p class="quote-text">"Every shift is another chance<br>to make a difference."</p>
+          <div class="hero-cta" style="margin-top: 1rem;">
+            <a class="btn btn-solid" href="/register">Join Us Today</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scroll hint -->
+  <div class="scroll-hint" id="scrollHint">
+    <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    <span>scroll</span>
+  </div>
+
+  <!-- Progress dots -->
+  <div class="progress-dots" id="progressDots">
+    <div class="dot active" data-index="0"></div>
+    <div class="dot" data-index="1"></div>
+    <div class="dot" data-index="2"></div>
+    <div class="dot" data-index="3"></div>
+    <div class="dot" data-index="4"></div>
+  </div>
+
+  <!-- GSAP -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Observer.min.js"></script>
+  <script>
+    gsap.registerPlugin(Observer);
+
+    const sections      = document.querySelectorAll("section");
+    const images        = document.querySelectorAll(".bg");
+    const headings      = document.querySelectorAll(".section-heading");
+    const subs          = document.querySelectorAll(".section-sub");
+    const outerWrappers = gsap.utils.toArray(".outer");
+    const innerWrappers = gsap.utils.toArray(".inner");
+    const dots          = document.querySelectorAll(".dot");
+    const scrollHint    = document.getElementById("scrollHint");
+
+    let currentIndex = -1;
+    let animating    = false;
+    const wrap       = gsap.utils.wrap(0, sections.length);
+
+    // Hide all sections initially
+    gsap.set(sections, { autoAlpha: 0 });
+
+    function updateDots(index) {
+      dots.forEach((d, i) => d.classList.toggle("active", i === index));
+      gsap.to(scrollHint, {
+        autoAlpha: index === sections.length - 1 ? 0 : 0.5,
+        duration: 0.4
+      });
+    }
+
+    function gotoSection(index, direction) {
+      index     = wrap(index);
+      animating = true;
+
+      const fromTop = direction === -1;
+      const dFactor = fromTop ? -1 : 1;
+      const tl      = gsap.timeline({
+        defaults: { duration: 1.2, ease: "power1.inOut" },
+        onComplete: () => { animating = false; }
+      });
+
+      // Position incoming outer/inner at start before animating
+      gsap.set(outerWrappers[index], { yPercent:  100 * dFactor });
+      gsap.set(innerWrappers[index], { yPercent: -100 * dFactor });
+
+      if (currentIndex >= 0) {
+        gsap.set(sections[currentIndex], { zIndex: 0 });
+        tl.to(images[currentIndex], { yPercent: -12 * dFactor })
+          .set(sections[currentIndex], { autoAlpha: 0 });
+      }
+
+      gsap.set(sections[index], { autoAlpha: 1, zIndex: 1 });
+
+      tl.to(outerWrappers[index], { yPercent: 0 }, 0)
+        .to(innerWrappers[index], { yPercent: 0 }, 0)
+        .fromTo(images[index], { yPercent: 12 * dFactor }, { yPercent: 0 }, 0)
+        .fromTo(
+          [headings[index], subs[index]],
+          { autoAlpha: 0, yPercent: 30 * dFactor },
+          { autoAlpha: 1, yPercent: 0, duration: 0.9, ease: "power2.out", stagger: 0.12 },
+          0.25
+        );
+
+      currentIndex = index;
+      updateDots(index);
+    }
+
+    // Click dots to navigate
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        if (!animating) {
+          const target = parseInt(dot.dataset.index);
+          gotoSection(target, target > currentIndex ? 1 : -1);
+        }
+      });
+    });
+
+    Observer.create({
+      type: "wheel,touch,pointer",
+      wheelSpeed: -1,
+      onDown:  () => !animating && gotoSection(currentIndex - 1, -1),
+      onUp:    () => !animating && gotoSection(currentIndex + 1,  1),
+      tolerance: 10,
+      preventDefault: true
+    });
+
+    // Enter on first section
+    gotoSection(0, 1);
+  </script>
+</body>
+</html>

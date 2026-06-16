@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Reports — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Reports</h1>
+    <p>Shift & staffing analytics</p>
+  </div>
+  <button class="btn btn-outline">Export CSV</button>
+</div>
+
+<!-- Filter -->
+<div class="card reveal" style="padding:1.25rem 1.75rem;">
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;">
+    <div class="form-group" style="margin:0;flex:1;min-width:140px;">
+      <label>From</label>
+      <input type="date">
+    </div>
+    <div class="form-group" style="margin:0;flex:1;min-width:140px;">
+      <label>To</label>
+      <input type="date">
+    </div>
+    <div class="form-group" style="margin:0;flex:1;min-width:130px;">
+      <label>Ward</label>
+      <select>
+        <option>All Wards</option>
+        <option>ICU</option>
+        <option>ER</option>
+        <option>Pediatrics</option>
+        <option>Surgery</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="margin-bottom:0;padding:.75rem 1.5rem;">Generate</button>
+  </div>
+</div>
+
+<div class="stats-grid" style="margin-top:0;">
+  <div class="stat-card reveal" style="transition-delay:.05s">
+    <div class="label">Total Shifts</div>
+    <div class="value">268</div>
+    <div class="trend">Jun 1 – Jun 15</div>
+  </div>
+  <div class="stat-card reveal" style="transition-delay:.1s">
+    <div class="label">Hours Worked</div>
+    <div class="value">912</div>
+    <div class="trend">Across all nurses</div>
+  </div>
+  <div class="stat-card reveal" style="transition-delay:.15s">
+    <div class="label">Overtime Hours</div>
+    <div class="value">24</div>
+    <div class="trend">↓ 8h vs prior period</div>
+  </div>
+  <div class="stat-card reveal" style="transition-delay:.2s">
+    <div class="label">Absences</div>
+    <div class="value">6</div>
+    <div class="trend">4 planned · 2 sick</div>
+  </div>
+</div>
+
+<div class="card reveal" style="transition-delay:.1s">
+  <div class="card-title">Shift Hours by Nurse</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Nurse</th><th>Ward</th><th>Shifts</th><th>Hours</th><th>Overtime</th><th>Absences</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Jane Carter</td><td>ICU</td><td>18</td><td>144h</td><td>8h</td><td>0</td></tr>
+        <tr><td>Ana Lopez</td><td>ER</td><td>16</td><td>128h</td><td>4h</td><td>1</td></tr>
+        <tr><td>Michael Chen</td><td>Pediatrics</td><td>14</td><td>112h</td><td>0h</td><td>0</td></tr>
+        <tr><td>Rohan Patel</td><td>Surgery</td><td>12</td><td>96h</td><td>0h</td><td>2</td></tr>
+        <tr><td>Sara Kim</td><td>ICU</td><td>16</td><td>128h</td><td>12h</td><td>0</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card reveal" style="transition-delay:.15s">
+  <div class="card-title">Time-Off Summary</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Nurse</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>J. Carter</td><td>Vacation</td><td>Jun 20–22</td><td>3</td>
+          <td><span class="badge badge-yellow">Pending</span></td>
+        </tr>
+        <tr>
+          <td>A. Lopez</td><td>Sick Leave</td><td>Jun 5</td><td>1</td>
+          <td><span class="badge badge-green">Approved</span></td>
+        </tr>
+        <tr>
+          <td>R. Patel</td><td>Personal</td><td>Jun 10–11</td><td>2</td>
+          <td><span class="badge badge-green">Approved</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

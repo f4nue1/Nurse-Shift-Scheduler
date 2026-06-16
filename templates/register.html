@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — Nurse Scheduler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #090c26;
+      --blue: #0d1340;
+      --white: #ffffff;
+      --dim: rgba(255,255,255,0.65);
+      --glass: rgba(255,255,255,0.08);
+      --border: rgba(255,255,255,0.14);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100vh;
+      font-family: "JetBrains Mono", "Courier New", monospace;
+      color: var(--white);
+    }
+
+    body {
+      background: url("{{ url_for('static', filename='images/_ (2).jpeg') }}") center/cover no-repeat fixed;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(9,12,38,0.65);
+      backdrop-filter: blur(3px);
+      z-index: 0;
+    }
+
+    header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 4.5rem;
+      background: rgba(9,12,38,0.5);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: "PP Neue Montreal", "Inter", "Segoe UI", sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .logo span { color: rgba(255,255,255,0.4); }
+
+    .header-link {
+      font-size: 0.78rem;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .header-link:hover { color: var(--white); }
+
+    main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      animation: cardIn 0.7s ease both;
+    }
+
+    h1 {
+      font-family: "PP Neue Montreal", "Inter", "Segoe UI", sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--white);
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--dim);
+      font-size: 0.78rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 480px) { .form-row { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 1rem; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 0.45rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: rgba(255,255,255,0.07);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--white);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      appearance: none;
+    }
+
+    select option { background: #0d1340; }
+
+    input::placeholder { color: rgba(255,255,255,0.3); }
+
+    input:focus, select:focus {
+      border-color: rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.07);
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 0.85rem;
+      margin-top: 1.5rem;
+      background: var(--white);
+      color: var(--navy);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(13,19,64,0.12), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn:hover::before { left: 160%; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(13,19,64,0.2);
+      transform: scale(0);
+      animation: rippleAnim 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    .footer-link {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--dim);
+    }
+
+    .footer-link a {
+      color: var(--white);
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .footer-link a:hover { opacity: 0.75; }
+
+    .quote {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1;
+      text-align: center;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      animation: glowPulse 5s ease-in-out infinite;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.35; }
+      50%       { opacity: 0.65; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="logo" href="/">Nurse<span> /</span> Scheduler</a>
+    <a class="header-link" href="/login">Already have an account? →</a>
+  </header>
+
+  <main>
+    <div class="card">
+      <h1>Create Account</h1>
+      <p class="subtitle">Join your institution on Nurse Scheduler</p>
+
+      {% if error %}
+      <div style="background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:.75rem 1rem;margin-bottom:1rem;font-size:.78rem;color:#fca5a5;">
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <form method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" placeholder="Jane" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" placeholder="Carter" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="you@hospital.org" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Institution Code</label>
+            <input type="text" name="institution" placeholder="HOSP-2024" required>
+          </div>
+          <div class="form-group">
+            <label>Role</label>
+            <select name="role">
+              <option value="Nurse">Nurse</option>
+              <option value="Head Nurse">Head Nurse</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" name="confirm_password" placeholder="••••••••" required>
+          </div>
+        </div>
+        <button class="btn" type="submit">Create Account</button>
+      </form>
+
+      <p class="footer-link">
+        Already have an account? <a href="/login">Log in</a>
+      </p>
+    </div>
+  </main>
+
+  <p class="quote">"Every shift is another chance to make a difference."</p>
+
+  <script>
+    document.querySelectorAll(".btn").forEach(btn => {
+      btn.addEventListener("click", function(e) {
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size / 2;
+        const y = e.clientY - rect.top  - size / 2;
+        const r = document.createElement("span");
+        r.className = "ripple";
+        r.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px;`;
+        btn.appendChild(r);
+        r.addEventListener("animationend", () => r.remove());
+      });
+    });
+  </script>
+</body>
+</html>

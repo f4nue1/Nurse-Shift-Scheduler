@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Shift Swap — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Request Shift Swap</h1>
+    <p>Admins will be notified and will approve or deny the swap</p>
+  </div>
+  <a href="/dashboard" class="btn btn-outline">← Dashboard</a>
+</div>
+
+{% if error %}
+<div class="alert alert-error reveal">{{ error }}</div>
+{% endif %}
+{% if success %}
+<div class="alert alert-success reveal">{{ success }}</div>
+{% endif %}
+
+<div class="two-col">
+  <div class="card reveal reveal-left">
+    <div class="card-title">New Swap Request</div>
+    <form method="POST">
+      <div class="form-group">
+        <label>My Shift to Swap</label>
+        <select name="my_shift_id">
+          <option value="">— Select one of my shifts —</option>
+          {% for s in my_shifts %}
+          <option value="{{ s.id }}">{{ s.date.strftime('%b %d') }} · {{ s.shift_type }} · {{ s.ward }}</option>
+          {% endfor %}
+        </select>
+        {% if not my_shifts %}
+        <p style="color:var(--text-muted);font-size:.75rem;margin-top:.4rem;">No shifts assigned yet.</p>
+        {% endif %}
+      </div>
+      <div class="form-group">
+        <label>Swap With (Nurse)</label>
+        <select name="target_user_id">
+          <option value="">— Select a nurse —</option>
+          {% for nurse in other_nurses %}
+          <option value="{{ nurse.id }}">{{ nurse.full_name }}{% if nurse.ward %} · {{ nurse.ward }}{% endif %}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Message <span style="opacity:.5;font-weight:400;">(optional)</span></label>
+        <textarea name="message" placeholder="Reason for the swap request…"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Send Swap Request</button>
+    </form>
+  </div>
+
+  <div class="card reveal reveal-right">
+    <div class="card-title">My Sent Requests</div>
+    {% if sent_requests %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>My Shift</th><th>Target</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for r in sent_requests %}
+          <tr>
+            <td>{% if r.my_shift %}{{ r.my_shift.date.strftime('%b %d') }} {{ r.my_shift.shift_type }}{% else %}—{% endif %}</td>
+            <td>{{ r.target_user.full_name if r.target_user else '—' }}</td>
+            <td>
+              <span class="badge {% if r.status == 'Approved' %}badge-green{% elif r.status == 'Denied' %}badge-red{% else %}badge-yellow{% endif %}">
+                {{ r.status }}
+              </span>
+            </td>
+            <td>{{ r.created_at.strftime('%b %d') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:2rem;"><p>No swap requests sent yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

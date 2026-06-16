@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Profile — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <h1>My Profile</h1>
+</div>
+
+{% if error %}
+<div class="alert alert-error reveal">{{ error }}</div>
+{% endif %}
+{% if success %}
+<div class="alert alert-success reveal">{{ success }}</div>
+{% endif %}
+
+<div class="profile-header reveal">
+  <div class="avatar">{{ current_user.initials }}</div>
+  <div>
+    <div class="name">{{ current_user.full_name }}</div>
+    <div class="role">{{ current_user.role }}{% if current_user.ward %} · {{ current_user.ward }}{% endif %} · {{ current_user.institution }}</div>
+    <div class="role" style="margin-top:.25rem;opacity:.6;">{{ current_user.email }}</div>
+  </div>
+</div>
+
+<!-- This week stats -->
+<div class="stats-grid reveal" style="transition-delay:.05s;">
+  <div class="stat-card">
+    <div class="label">Shifts This Week</div>
+    <div class="value">{{ week_shifts|length }}</div>
+    <div class="trend">Current week</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Hours This Week</div>
+    <div class="value">{{ week_hours }}h</div>
+    <div class="trend">Scheduled hours</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Total Shifts</div>
+    <div class="value">{{ current_user.shifts|length }}</div>
+    <div class="trend">All time</div>
+  </div>
+</div>
+
+{% if week_shifts %}
+<div class="card reveal" style="transition-delay:.1s;">
+  <div class="card-title">My Shifts This Week</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Date</th><th>Ward</th><th>Shift</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for s in week_shifts %}
+        <tr>
+          <td>{{ s.date.strftime('%a, %b %d') }}</td>
+          <td>{{ s.ward }}</td>
+          <td>
+            {% if s.shift_type == 'Day' %}<span class="badge badge-blue">Day</span>
+            {% elif s.shift_type == 'Night' %}<span class="badge badge-navy">Night</span>
+            {% else %}<span class="badge badge-gray">{{ s.shift_type }}</span>{% endif %}
+          </td>
+          <td><span class="badge badge-green">{{ s.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="two-col">
+  <!-- Personal info -->
+  <div class="card reveal reveal-left" style="transition-delay:.1s;">
+    <div class="card-title">Personal Information</div>
+    <form method="POST">
+      <input type="hidden" name="action" value="update_info">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" name="first_name" value="{{ current_user.first_name }}" required>
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" name="last_name" value="{{ current_user.last_name }}" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" value="{{ current_user.email }}" readonly style="opacity:.55;cursor:not-allowed;">
+      </div>
+      <div class="form-group">
+        <label>Institution</label>
+        <input type="text" value="{{ current_user.institution }}" readonly style="opacity:.55;cursor:not-allowed;">
+      </div>
+      <div class="form-group">
+        <label>Ward</label>
+        <select name="ward">
+          {% for ward in ['ICU','ER','Pediatrics','Surgery','General','Oncology'] %}
+          <option value="{{ ward }}" {% if current_user.ward == ward %}selected{% endif %}>{{ ward }}</option>
+          {% endfor %}
+          <option value="" {% if not current_user.ward %}selected{% endif %}>— Not assigned —</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <input type="text" value="{{ current_user.role }}" readonly style="opacity:.55;cursor:not-allowed;">
+      </div>
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+
+  <!-- Password -->
+  <div class="card reveal reveal-right" style="transition-delay:.15s;">
+    <div class="card-title">Change Password</div>
+    <form method="POST">
+      <input type="hidden" name="action" value="change_password">
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" name="old_password" placeholder="••••••••" required>
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" name="new_password" placeholder="••••••••" required>
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input type="password" name="confirm_new" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-outline">Change Password</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Schedule — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Weekly Schedule</h1>
+    <p>Jun 9 – Jun 15, 2026</p>
+  </div>
+  <div class="quick-actions">
+    <a href="/create-shift" class="btn btn-primary">+ Add Shift</a>
+    <a href="/manage-shifts" class="btn btn-outline">Manage All</a>
+  </div>
+</div>
+
+<div class="card reveal">
+  <div class="card-title">
+    Week of June 9
+    <div style="display:flex;gap:.5rem;">
+      <button class="btn btn-outline btn-sm">← Prev</button>
+      <button class="btn btn-outline btn-sm">Next →</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nurse</th>
+          <th>Mon 9</th>
+          <th>Tue 10</th>
+          <th>Wed 11</th>
+          <th>Thu 12</th>
+          <th>Fri 13</th>
+          <th>Sat 14</th>
+          <th>Sun 15</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>J. Carter</strong></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+          <td><span class="shift-badge shift-night-type">Night</span></td>
+          <td><span class="shift-badge shift-night-type">Night</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+        </tr>
+        <tr>
+          <td><strong>A. Lopez</strong></td>
+          <td><span class="shift-badge shift-night-type">Night</span></td>
+          <td><span class="shift-badge shift-night-type">Night</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+        </tr>
+        <tr>
+          <td><strong>M. Chen</strong></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-night-type">Night</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+        </tr>
+        <tr>
+          <td><strong>R. Patel</strong></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+          <td><span class="shift-badge shift-night-type">Night</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-night-type">Night</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+        </tr>
+        <tr>
+          <td><strong>S. Kim</strong></td>
+          <td><span class="shift-badge shift-night-type">Night</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+          <td><span class="shift-badge shift-off-type">Off</span></td>
+          <td><span class="shift-badge shift-night-type">Night</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+          <td><span class="shift-badge shift-day-type">Day</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card reveal" style="transition-delay:.1s">
+  <div class="card-title">Legend</div>
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:.5rem;">
+      <span class="shift-badge shift-day-type">Day</span>
+      <span style="font-size:.75rem;color:var(--text-muted)">07:00 – 15:00</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:.5rem;">
+      <span class="shift-badge shift-night-type">Night</span>
+      <span style="font-size:.75rem;color:var(--text-muted)">23:00 – 07:00</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:.5rem;">
+      <span class="shift-badge shift-off-type">Off</span>
+      <span style="font-size:.75rem;color:var(--text-muted)">Rest day</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

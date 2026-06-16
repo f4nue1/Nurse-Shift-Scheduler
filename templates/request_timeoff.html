@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Request Time Off — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Request Time Off</h1>
+    <p>Your request will be sent to admins for approval</p>
+  </div>
+  <a href="/dashboard" class="btn btn-outline">← Dashboard</a>
+</div>
+
+{% if error %}
+<div class="alert alert-error reveal">{{ error }}</div>
+{% endif %}
+{% if success %}
+<div class="alert alert-success reveal">{{ success }}</div>
+{% endif %}
+
+<div style="max-width:580px;">
+  <div class="card reveal">
+    <div class="card-title">New Leave Request</div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Leave Type</label>
+        <select name="leave_type">
+          <option>Vacation</option>
+          <option>Sick Leave</option>
+          <option>Personal</option>
+          <option>Bereavement</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" name="start_date" required>
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" name="end_date" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Reason <span style="opacity:.5;font-weight:400;">(optional)</span></label>
+        <textarea name="reason" placeholder="Brief reason for your request…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Coverage Arranged?</label>
+        <select name="coverage">
+          <option value="No">No — please find coverage</option>
+          <option value="Yes">Yes — I've arranged coverage</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:.75rem;">
+        <button type="submit" class="btn btn-primary btn-lg" style="flex:1;">Submit Request</button>
+        <a href="/dashboard" class="btn btn-outline btn-lg">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card reveal" style="transition-delay:.1s">
+    <div class="card-title">My Previous Requests</div>
+    {% if my_requests %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Dates</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in my_requests %}
+          <tr>
+            <td>{{ r.leave_type }}</td>
+            <td>{{ r.start_date.strftime('%b %d') }} – {{ r.end_date.strftime('%b %d') }}</td>
+            <td>
+              <span class="badge {% if r.status == 'Approved' %}badge-green{% elif r.status == 'Denied' %}badge-red{% else %}badge-yellow{% endif %}">
+                {{ r.status }}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:1.5rem;"><p>No requests submitted yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

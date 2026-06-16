@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Notifications — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Notifications</h1>
+    <p>
+      {% if current_user.is_admin %}
+        Staff requests sent to you as admin
+      {% else %}
+        Status updates on your requests
+      {% endif %}
+      {% if unread %} · <strong>{{ unread }} unread</strong>{% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="reveal" style="transition-delay:.05s">
+  {% if notifs %}
+    {% for n in notifs %}
+    <div class="notif-item {% if not n.read %}unread{% endif %}">
+      <div class="notif-icon">
+        {% if n.type == 'time_off' %}📅
+        {% elif n.type == 'shift_swap' %}🔄
+        {% else %}🔔{% endif %}
+      </div>
+      <div class="notif-body">
+        <strong>
+          {% if n.type == 'time_off' %}Time-Off Request
+          {% elif n.type == 'shift_swap' %}Shift Swap Request
+          {% else %}Notification{% endif %}
+        </strong>
+        <p>{{ n.message }}</p>
+        {% if current_user.is_admin %}
+          <a href="/admin-dashboard" class="btn btn-ghost btn-sm" style="margin-top:.5rem;">Review in Admin Panel →</a>
+        {% endif %}
+      </div>
+      <div class="notif-time">{{ n.created_at.strftime('%b %d, %H:%M') }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty-state" style="padding:4rem;">
+    <div class="icon">🔔</div>
+    <p>No notifications yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

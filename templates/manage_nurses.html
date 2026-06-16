@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Manage Nurses — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Manage Nurses</h1>
+    <p>{{ nurses|length }} registered staff member{{ 's' if nurses|length != 1 }}</p>
+  </div>
+  <a href="/register" class="btn btn-primary">+ Add Nurse</a>
+</div>
+
+<div class="card reveal">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Ward</th><th>Role</th><th>Institution</th><th>Joined</th></tr>
+      </thead>
+      <tbody>
+        {% for u in nurses %}
+        <tr>
+          <td><strong>{{ u.full_name }}</strong></td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.ward or '—' }}</td>
+          <td>
+            <span class="badge {% if u.is_admin %}badge-navy{% else %}badge-gray{% endif %}">
+              {{ u.role }}
+            </span>
+          </td>
+          <td>{{ u.institution or '—' }}</td>
+          <td>{{ u.created_at.strftime('%b %d, %Y') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:2rem;">No staff registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

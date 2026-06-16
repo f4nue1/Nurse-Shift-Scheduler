@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Admin Dashboard</h1>
+    <p>Hello {{ current_user.first_name }} · {{ current_user.institution }}</p>
+  </div>
+  <div class="quick-actions">
+    <a href="/create-shift" class="btn btn-primary">+ New Shift</a>
+    <a href="/manage-nurses" class="btn btn-outline">Manage Nurses</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card reveal" style="transition-delay:.05s">
+    <div class="label">Total Staff</div>
+    <div class="value">{{ nurse_count }}</div>
+    <div class="trend">Registered accounts</div>
+  </div>
+  <div class="stat-card reveal" style="transition-delay:.1s">
+    <div class="label">Open Shifts</div>
+    <div class="value">{{ open_shifts }}</div>
+    <div class="trend">Needs assignment</div>
+  </div>
+  <div class="stat-card reveal" style="transition-delay:.15s">
+    <div class="label">Time-Off Pending</div>
+    <div class="value">{{ pending_timeoff }}</div>
+    <div class="trend">Awaiting approval</div>
+  </div>
+  <div class="stat-card reveal" style="transition-delay:.2s">
+    <div class="label">Swap Requests</div>
+    <div class="value">{{ pending_swaps }}</div>
+    <div class="trend">Awaiting approval</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card reveal reveal-left">
+    <div class="card-title">
+      Recent Notifications
+      <a href="/notifications" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    {% if recent_notifs %}
+      {% for n in recent_notifs %}
+      <div class="activity-item">
+        <div class="activity-dot {% if not n.read %}{% endif %}"></div>
+        <div>
+          <div class="activity-text">{{ n.message }}</div>
+          <div class="activity-time">{{ n.created_at.strftime('%b %d, %H:%M') }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+    <div class="empty-state" style="padding:1.5rem;">
+      <div class="icon">🔔</div>
+      <p>No notifications yet.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card reveal reveal-right">
+    <div class="card-title">Quick Actions</div>
+    <div style="display:flex;flex-direction:column;gap:.6rem;">
+      <a href="/create-shift"    class="btn btn-outline btn-full">➕  Create New Shift</a>
+      <a href="/manage-shifts"   class="btn btn-outline btn-full">📋  Manage All Shifts</a>
+      <a href="/manage-nurses"   class="btn btn-outline btn-full">👥  Manage Nurses</a>
+      <a href="/admin-dashboard" class="btn btn-outline btn-full">✅  Review Requests</a>
+      <a href="/reports"         class="btn btn-outline btn-full">📊  View Reports</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Admin Panel</h1>
+    <p>Review and action pending staff requests</p>
+  </div>
+  <a href="/dashboard" class="btn btn-outline">← Dashboard</a>
+</div>
+
+<!-- Pending Time-Off -->
+<div class="card reveal">
+  <div class="card-title">
+    Pending Time-Off Requests
+    <span class="badge badge-red">{{ pending_timeoff|length }}</span>
+  </div>
+  {% if pending_timeoff %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nurse</th><th>Type</th><th>Dates</th><th>Reason</th><th>Submitted</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for r in pending_timeoff %}
+        <tr>
+          <td><strong>{{ r.user.full_name }}</strong></td>
+          <td><span class="badge badge-blue">{{ r.leave_type }}</span></td>
+          <td>{{ r.start_date.strftime('%b %d') }} – {{ r.end_date.strftime('%b %d') }}</td>
+          <td style="max-width:200px;">{{ r.reason or '—' }}</td>
+          <td>{{ r.created_at.strftime('%b %d') }}</td>
+          <td>
+            <a href="/timeoff/{{ r.id }}/approve" class="btn btn-primary btn-sm">Approve</a>
+            <a href="/timeoff/{{ r.id }}/deny"    class="btn btn-danger btn-sm" style="margin-left:.4rem;">Deny</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:1.5rem;">
+    <p>No pending time-off requests.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Pending Swaps -->
+<div class="card reveal" style="transition-delay:.05s">
+  <div class="card-title">
+    Pending Shift Swap Requests
+    <span class="badge badge-red">{{ pending_swaps|length }}</span>
+  </div>
+  {% if pending_swaps %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Requester</th><th>Their Shift</th><th>Swap With</th><th>Message</th><th>Submitted</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for r in pending_swaps %}
+        <tr>
+          <td><strong>{{ r.requester.full_name }}</strong></td>
+          <td>{% if r.my_shift %}{{ r.my_shift.date.strftime('%b %d') }} {{ r.my_shift.shift_type }}{% else %}—{% endif %}</td>
+          <td>{{ r.target_user.full_name if r.target_user else '—' }}</td>
+          <td style="max-width:180px;">{{ r.message or '—' }}</td>
+          <td>{{ r.created_at.strftime('%b %d') }}</td>
+          <td>
+            <a href="/swap/{{ r.id }}/approve" class="btn btn-primary btn-sm">Approve</a>
+            <a href="/swap/{{ r.id }}/deny"    class="btn btn-danger btn-sm" style="margin-left:.4rem;">Deny</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:1.5rem;">
+    <p>No pending swap requests.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Staff list -->
+<div class="card reveal" style="transition-delay:.1s">
+  <div class="card-title">
+    All Staff ({{ nurses|length }})
+    <a href="/manage-nurses" class="btn btn-ghost btn-sm">Manage →</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Name</th><th>Role</th><th>Ward</th><th>Email</th><th>Joined</th></tr></thead>
+      <tbody>
+        {% for u in nurses %}
+        <tr>
+          <td><strong>{{ u.full_name }}</strong></td>
+          <td>
+            <span class="badge {% if u.is_admin %}badge-navy{% else %}badge-gray{% endif %}">{{ u.role }}</span>
+          </td>
+          <td>{{ u.ward or '—' }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.created_at.strftime('%b %d, %Y') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Nurse Scheduler{% endblock %}
+
+{% block content %}
+<div class="page-header reveal">
+  <div>
+    <h1>Hello, {{ current_user.first_name }} 👋</h1>
+    <p>{{ current_user.role }} · {{ current_user.ward or 'No ward assigned' }} · {{ current_user.institution }}</p>
+  </div>
+  <div class="quick-actions">
+    <a href="/request-timeoff" class="btn btn-primary">Request Time Off</a>
+    <a href="/shift-swap" class="btn btn-outline">Swap a Shift</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card reveal" style="transition-delay:.05s">
+    <div class="label">My Shifts This Week</div>
+    <div class="value">{{ current_user.shifts_this_week()|length }}</div>
+    <div class="trend">Scheduled</div>
+  </div>
+  <div class="stat-card reveal" style="transition-delay:.1s">
+    <div class="label">Hours This Week</div>
+    <div class="value">{{ current_user.hours_this_week() }}h</div>
+    <div class="trend">Estimated</div>
+  </div>
+  <div class="stat-card reveal" style="transition-delay:.15s">
+    <div class="label">Pending Requests</div>
+    <div class="value">{{ (my_timeoff|selectattr('status','eq','Pending')|list|length) + (my_swaps|selectattr('status','eq','Pending')|list|length) }}</div>
+    <div class="trend">Awaiting admin review</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div class="card reveal reveal-left">
+    <div class="card-title">
+      My Upcoming Shifts
+      <a href="/schedule" class="btn btn-ghost btn-sm">View schedule</a>
+    </div>
+    {% if my_shifts %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Ward</th><th>Shift</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for s in my_shifts %}
+          <tr>
+            <td>{{ s.date.strftime('%b %d') }}</td>
+            <td>{{ s.ward }}</td>
+            <td>
+              {% if s.shift_type == 'Day' %}<span class="badge badge-blue">Day</span>
+              {% elif s.shift_type == 'Night' %}<span class="badge badge-navy">Night</span>
+              {% else %}<span class="badge badge-gray">{{ s.shift_type }}</span>{% endif %}
+            </td>
+            <td><span class="badge badge-green">{{ s.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="icon">📅</div>
+      <p>No upcoming shifts assigned yet.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="card reveal reveal-right">
+      <div class="card-title">
+        My Requests
+        <a href="/request-timeoff" class="btn btn-ghost btn-sm">New request</a>
+      </div>
+      {% if my_timeoff %}
+        {% for r in my_timeoff %}
+        <div class="activity-item">
+          <div class="activity-dot" style="{% if r.status == 'Approved' %}background:#10b981{% elif r.status == 'Denied' %}background:#ef4444{% endif %}"></div>
+          <div>
+            <div class="activity-text">{{ r.leave_type }} · {{ r.start_date.strftime('%b %d') }} – {{ r.end_date.strftime('%b %d') }}</div>
+            <div class="activity-time">
+              <span class="badge {% if r.status == 'Approved' %}badge-green{% elif r.status == 'Denied' %}badge-red{% else %}badge-yellow{% endif %}">{{ r.status }}</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:var(--text-muted);font-size:.82rem;">No requests yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card reveal" style="transition-delay:.1s">
+      <div class="card-title">Quick Actions</div>
+      <div style="display:flex;flex-direction:column;gap:.6rem;">
+        <a href="/request-timeoff" class="btn btn-outline btn-full">📅  Request Time Off</a>
+        <a href="/shift-swap"      class="btn btn-outline btn-full">🔄  Request Shift Swap</a>
+        <a href="/schedule"        class="btn btn-outline btn-full">📋  View Full Schedule</a>
+        <a href="/notifications"   class="btn btn-outline btn-full">🔔  My Notifications</a>
+        <a href="/profile"         class="btn btn-outline btn-full">👤  My Profile</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
